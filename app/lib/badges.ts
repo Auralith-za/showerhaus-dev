@@ -63,3 +63,21 @@ export function getProductBadges(product?: {
 
   return uniqueBadges;
 }
+
+export function isChristmasBadge(badge: string): boolean {
+  return /christmas/i.test(badge);
+}
+
+export function getBadgeClassName(
+  badge: string,
+  size: 'sm' | 'md' = 'sm',
+): string {
+  const sizeClasses =
+    size === 'sm' ? 'text-[9px] px-2 py-0.5' : 'text-[10px] px-2.5 py-1';
+
+  if (isChristmasBadge(badge)) {
+    return `inline-flex items-center gap-1 bg-gradient-to-r from-[#14532d] to-[#166534] text-white border border-[#fbbf24]/70 font-sans font-bold uppercase tracking-wider shadow-sm rounded-xs ${sizeClasses}`;
+  }
+
+  return `inline-flex items-center bg-red-600 text-white font-sans font-bold uppercase tracking-wider shadow-sm rounded-xs ${sizeClasses}`;
+}

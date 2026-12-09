@@ -18,7 +18,7 @@ import { useAside } from '~/components/Aside';
 import { redirectIfHandleIsLocalized } from '~/lib/redirect';
 import { InspirationSection } from '~/components/InspirationSection';
 import { QuantityPicker } from '~/components/QuantityPicker';
-import { getProductBadges } from '~/lib/badges';
+import { getBadgeClassName, getProductBadges, isChristmasBadge } from '~/lib/badges';
 import {
   getImageOptionAssociation,
   findGalleryImageForOptions,
@@ -561,8 +561,22 @@ export default function Product() {
                   {pdpBadges.map((badge) => (
                     <span
                       key={badge}
-                      className="bg-red-600 text-white font-sans text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-xs shadow-xs"
+                      className={getBadgeClassName(badge, 'md')}
                     >
+                      {isChristmasBadge(badge) && (
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="w-3 h-3 text-[#fde68a] shrink-0"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07" />
+                        </svg>
+                      )}
                       {badge}
                     </span>
                   ))}

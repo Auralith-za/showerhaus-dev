@@ -7,7 +7,7 @@ import type {
 } from 'storefrontapi.generated';
 import { useVariantUrl } from '~/lib/variants';
 import { ProductPrice } from '~/components/ProductPrice';
-import { getProductBadges } from '~/lib/badges';
+import { getBadgeClassName, getProductBadges, isChristmasBadge } from '~/lib/badges';
 
 export function ProductItem({
   product,
@@ -35,10 +35,21 @@ export function ProductItem({
         {badges.length > 0 && (
           <div className="absolute top-2 left-2 z-10 flex flex-col gap-1 items-start pointer-events-none">
             {badges.map((badge) => (
-              <span
-                key={badge}
-                className="bg-red-600 text-white font-sans text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 shadow-sm rounded-xs"
-              >
+              <span key={badge} className={getBadgeClassName(badge, 'sm')}>
+                {isChristmasBadge(badge) && (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-2.5 h-2.5 text-[#fde68a] shrink-0"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07" />
+                  </svg>
+                )}
                 {badge}
               </span>
             ))}
