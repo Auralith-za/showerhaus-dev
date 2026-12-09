@@ -52,7 +52,6 @@ export function Header({
             <span className="text-[#111] hover:text-gray-500 hover:underline hover:underline-offset-4 transition-all" style={{ fontWeight: 400 }}>Showers</span>
             <div className="absolute top-[30px] left-0 pt-2 opacity-0 invisible pointer-events-none group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto transition-all duration-300 z-[150]">
               <div className="bg-white border border-gray-100 shadow-xl p-6 flex flex-col gap-4 min-w-[240px]">
-                <Link to="/collections/black-friday" className="font-sans text-[12px] font-bold uppercase tracking-[0.2em] text-red-600 hover:text-red-700 hover:underline hover:underline-offset-4 transition-all">Black Friday Sale</Link>
                 <Link to="/pages/custom-made-showers" className="font-sans text-[12px] font-normal uppercase tracking-[0.2em] text-[#111] hover:text-gray-500 hover:underline hover:underline-offset-4 transition-all">Custom-made Showers</Link>
                 <Link to="/pages/frameless-showers" className="font-sans text-[12px] font-normal uppercase tracking-[0.2em] text-[#111] hover:text-gray-500 hover:underline hover:underline-offset-4 transition-all">Frameless Showers</Link>
                 <Link to="/collections/showers" className="font-sans text-[12px] font-normal uppercase tracking-[0.2em] text-[#111] hover:text-gray-500 hover:underline hover:underline-offset-4 transition-all">Standard Showers</Link>
@@ -111,16 +110,19 @@ export function Header({
             );
             const isCollectionActive = isSpares ? ((shopifyCol && shopifyCol.products?.nodes?.length > 0) || products.length > 0) : (shopifyCol && shopifyCol.products?.nodes?.length > 0);
             const isShowers = item.handle === 'showers';
+            const isChristmasSale = item.handle === 'christmas-specials';
             const path = isShowers 
               ? '/collections/showers' 
-              : (shopifyCol ? `/collections/${shopifyCol.handle}` : (isSpares ? '/collections/shower-spares' : '/collections/all'));
+              : isChristmasSale
+                ? '/collections/christmas-specials'
+                : (shopifyCol ? `/collections/${shopifyCol.handle}` : (isSpares ? '/collections/shower-spares' : '/collections/all'));
             
             return (
               <div key={item.handle} style={{ position: 'relative', height: '100%', display: 'flex', alignItems: 'center' }} className="group">
                 <NavLink
                   to={path}
                   onClick={(e) => {
-                    if (!isCollectionActive && !isShowers) {
+                    if (!isCollectionActive && !isShowers && !isChristmasSale) {
                       e.preventDefault();
                       alert('We are currently migrating this collection to our new website. Please check back soon!');
                     }
@@ -130,8 +132,8 @@ export function Header({
                   {item.title}
                 </NavLink>
 
-                {/* Mega Menu Dropdown (Excluded for Black Friday which is a direct link only) */}
-                {item.handle === 'black-friday' ? null : isCollectionActive ? (
+                {/* Mega Menu Dropdown (Excluded for direct-link sale items) */}
+                {isChristmasSale ? null : isCollectionActive ? (
                   <div className={`absolute top-full pt-4 opacity-0 invisible pointer-events-none group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto transition-all duration-300 ${index >= array.length - 2 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`} style={{ zIndex: 100 }}>
                     <div style={{ background: '#fff', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', border: '1px solid #f3f4f6', minWidth: '600px', padding: '40px', display: 'flex', gap: '48px', flexDirection: 'row' }}>
                       <div style={{ flex: 1, textAlign: 'left', display: 'flex', flexWrap: 'wrap', gap: '32px' }}>
@@ -372,7 +374,7 @@ export function HeaderMenu({
                 ? '/collections/showers' 
                 : (shopifyCol ? `/collections/${shopifyCol.handle}` : (isSpares ? '/collections/shower-spares' : '/collections/all'));
               
-              if (item.handle === 'black-friday') {
+              if (item.handle === 'black-friday' || item.handle === 'christmas-specials') {
                 return null;
               }
 

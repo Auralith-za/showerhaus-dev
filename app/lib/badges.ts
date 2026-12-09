@@ -14,10 +14,13 @@ export function getProductBadges(product?: {
   const badges: string[] = [];
   const tags = product.tags || [];
 
-  // Add all Shopify product tags
+  // Temporarily hide Black Friday 26 tag on the frontend while keeping it in Shopify
+  const HIDDEN_FRONTEND_TAGS = new Set(['black friday 26']);
+
+  // Add all Shopify product tags (excluding temporarily hidden frontend tags)
   for (const tag of tags) {
     const cleanTag = tag.trim();
-    if (cleanTag) {
+    if (cleanTag && !HIDDEN_FRONTEND_TAGS.has(cleanTag.toLowerCase())) {
       badges.push(cleanTag);
     }
   }

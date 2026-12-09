@@ -168,14 +168,15 @@ export const meta: Route.MetaFunction = ({ data }: any) => {
         },
         offers:
           variants.length > 1
-            ? {
-                '@type': 'AggregateOffer',
+            ? variants.map((v: any) => ({
+                '@type': 'Offer',
+                name: `${product.title}${v.title && v.title !== 'Default Title' ? ` - ${v.title}` : ''}`,
+                sku: v.sku || product.handle,
                 url: canonicalUrl,
-                priceCurrency: currencyCode,
-                lowPrice: minPrice,
-                highPrice: maxPrice,
-                offerCount: variants.length,
-                availability: isAvailable
+                price: v.price?.amount || minPrice,
+                priceCurrency: v.price?.currencyCode || currencyCode,
+                priceValidUntil,
+                availability: v.availableForSale
                   ? 'https://schema.org/InStock'
                   : 'https://schema.org/OutOfStock',
                 itemCondition: 'https://schema.org/NewCondition',
@@ -184,24 +185,12 @@ export const meta: Route.MetaFunction = ({ data }: any) => {
                   name: SITE_NAME,
                   url: SITE_URL,
                 },
-                offers: variants.map((v: any) => ({
-                  '@type': 'Offer',
-                  name: `${product.title}${v.title && v.title !== 'Default Title' ? ` - ${v.title}` : ''}`,
-                  sku: v.sku || product.handle,
-                  url: canonicalUrl,
-                  price: v.price?.amount || minPrice,
-                  priceCurrency: v.price?.currencyCode || currencyCode,
-                  priceValidUntil,
-                  availability: v.availableForSale
-                    ? 'https://schema.org/InStock'
-                    : 'https://schema.org/OutOfStock',
-                  itemCondition: 'https://schema.org/NewCondition',
-                  shippingDetails,
-                  hasMerchantReturnPolicy: returnPolicy,
-                })),
-              }
+                shippingDetails,
+                hasMerchantReturnPolicy: returnPolicy,
+              }))
             : {
                 '@type': 'Offer',
+                sku: selectedVariant?.sku || product.handle,
                 url: canonicalUrl,
                 priceCurrency: currencyCode,
                 price: minPrice,

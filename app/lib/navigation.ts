@@ -19,22 +19,8 @@ export interface MegaMenuItem {
 
 export const MEGA_MENU_ITEMS: MegaMenuItem[] = [
     {
-        title: 'Black Friday',
-        handle: 'black-friday',
-        featuredImage: '/images/black-friday-hero.jpg',
-        featuredTitle: 'BLACK FRIDAY SALE',
-        categories: [
-            {
-                title: 'Black Friday Specials',
-                handle: 'black-friday',
-                items: [
-                    { title: 'Semi-Frameless Pivot Door', handle: 'semi-frameless-pivot-door' },
-                    { title: 'Semi-Frameless Shower Screen', handle: 'semi-frameless-shower-screen' },
-                    { title: 'Semi-Frameless Single Bath Screen', handle: 'semi-frameless-single-bath-screen' },
-                    { title: 'Pivot Door with Return Panel', handle: 'semi-frameless-pivot-shower-door-with-return-panel' },
-                ],
-            },
-        ],
+        title: 'Christmas Sale',
+        handle: 'christmas-specials',
     },
     {
         title: 'Showers',
@@ -96,7 +82,7 @@ export const MEGA_MENU_ITEMS: MegaMenuItem[] = [
 ];
 
 export const PRIMARY_MENU_ITEMS = [
-    { title: 'Black Friday', handle: 'black-friday', to: '/collections/black-friday' },
+    { title: 'Christmas Sale', handle: 'christmas-specials', to: '/collections/christmas-specials' },
     { title: 'Shop', handle: 'all', to: '/collections/all' },
     { title: 'Custom-made Showers', handle: 'custom-made-showers', to: '/pages/custom-made-showers' },
     { title: 'Frameless Showers', handle: 'frameless-showers', to: '/pages/frameless-showers' },
@@ -116,7 +102,6 @@ export const PRIMARY_MENU_ITEMS = [
 
 export const FOOTER_MENU = {
     showers: [
-        { title: 'Black Friday Sale', handle: 'black-friday', to: '/collections/black-friday' },
         { title: 'Custom Showers', handle: 'custom-made-showers', to: '/pages/custom-made-showers' },
         { title: 'Frameless Showers', handle: 'frameless-showers', to: '/pages/frameless-showers' },
         { title: 'Standard Showers', handle: 'showers', to: '/collections/showers' },
@@ -129,7 +114,6 @@ export const FOOTER_MENU = {
         { title: 'Newsletter', handle: 'newsletter' },
     ],
     categories: [
-        { title: 'Black Friday', handle: 'black-friday' },
         { title: 'Spares', handle: 'shower-spares' },
         { title: 'Shower Care', handle: 'shower-care' },
     ],

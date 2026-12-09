@@ -15,14 +15,14 @@ interface HeroSlide {
 
 const SLIDES: HeroSlide[] = [
     {
-        id: 'black-friday-sale',
-        title: 'Shower glass, marked down. Now from R1 200',
-        subtitle: 'Black Friday / While stocks last — Pivot doors, shower screens and bath screens.',
-        label: 'BLACK FRIDAY SALE',
-        image: '/images/black-friday-desktop-v2.png',
-        mobileImage: '/images/black-friday-mobile.png',
-        url: '/collections/black-friday',
-        buttonText: 'SHOP THE SALE',
+        id: 'christmas-special-sale',
+        title: 'Shower glass, marked down.',
+        subtitle: 'Christmas Special / Ends 22 December — Pivot doors, shower screens and bath screens. Supply only. Now from R1 200.',
+        label: 'CHRISTMAS SPECIAL / ENDS 22 DECEMBER',
+        image: '/images/christmas-special-desktop.png',
+        mobileImage: '/images/christmas-special-mobile.png',
+        url: '/collections/christmas-specials',
+        buttonText: 'SHOP THE CHRISTMAS SALE',
         isGraphicBanner: true,
     },
     {
