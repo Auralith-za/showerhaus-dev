@@ -74,8 +74,6 @@ export const meta: Route.MetaFunction = ({ data }: any) => {
     selectedVariant?.price?.amount ||
     product?.priceRange?.minVariantPrice?.amount ||
     '0';
-  const maxPrice =
-    product?.priceRange?.maxVariantPrice?.amount || minPrice;
   const currencyCode =
     selectedVariant?.price?.currencyCode ||
     product?.priceRange?.minVariantPrice?.currencyCode ||
@@ -106,6 +104,24 @@ export const meta: Route.MetaFunction = ({ data }: any) => {
 
   const variants = product?.variants?.nodes || [];
   const priceValidUntil = '2027-12-31';
+
+  // Google needs the original (compare-at) price in the structured data to
+  // verify a sale and show the SALE badge + strikethrough price in Shopping.
+  const strikethroughSpec = (v: any) => {
+    const price = parseFloat(v?.price?.amount ?? '');
+    const compareAt = parseFloat(v?.compareAtPrice?.amount ?? '');
+    if (!Number.isFinite(price) || !Number.isFinite(compareAt) || compareAt <= price) {
+      return {};
+    }
+    return {
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification',
+        priceType: 'https://schema.org/StrikethroughPrice',
+        price: v.compareAtPrice.amount,
+        priceCurrency: v.compareAtPrice.currencyCode || currencyCode || 'ZAR',
+      },
+    };
+  };
 
   const shippingDetails = {
     '@type': 'OfferShippingDetails',
@@ -168,13 +184,16 @@ export const meta: Route.MetaFunction = ({ data }: any) => {
         },
         offers:
           variants.length > 1
-            ? variants.map((v: any) => ({
+            ? // Individual Offers (not AggregateOffer): Google merchant listings
+              // read price + strikethrough per offer, which AggregateOffer can't carry.
+              variants.map((v: any) => ({
                 '@type': 'Offer',
                 name: `${product.title}${v.title && v.title !== 'Default Title' ? ` - ${v.title}` : ''}`,
                 sku: v.sku || product.handle,
-                url: canonicalUrl,
+                url: `${canonicalUrl}?variant=${String(v.id || '').split('/').pop()}`,
                 price: v.price?.amount || minPrice,
                 priceCurrency: v.price?.currencyCode || currencyCode,
+                ...strikethroughSpec(v),
                 priceValidUntil,
                 availability: v.availableForSale
                   ? 'https://schema.org/InStock'
@@ -194,6 +213,7 @@ export const meta: Route.MetaFunction = ({ data }: any) => {
                 url: canonicalUrl,
                 priceCurrency: currencyCode,
                 price: minPrice,
+                ...strikethroughSpec(selectedVariant || variants[0]),
                 priceValidUntil,
                 availability: isAvailable
                   ? 'https://schema.org/InStock'
