@@ -34,6 +34,7 @@ const FESTIVE_NOTICE_SLIDE: HeroSlide = {
     subtitle: 'Online orders placed between 23 December and 4 January will be fulfilled on 4 January. Happy holidays!',
     label: 'FESTIVE NOTICE',
     image: '/images/festive-notice-desktop.webp',
+    mobileImage: '/images/festive-notice-mobile-photo.webp',
     url: '/collections/showers',
     buttonText: 'Shop our collections',
     isGraphicBanner: true,
@@ -128,13 +129,38 @@ export function Hero() {
                                 className="hidden md:block w-full h-full object-contain object-center"
                             />
                             {/* Mobile Portrait Banner (below md) */}
-                            <img
-                                src={slide.mobileImage || slide.image}
-                                alt={`${slide.label} — ${slide.title}`}
-                                loading={index === 0 ? 'eager' : 'lazy'}
-                                fetchPriority={index === 0 ? 'high' : 'auto'}
-                                className="block md:hidden w-full h-full object-contain object-center px-3 pt-2 pb-10"
-                            />
+                            {slide.id === 'festive-notice' ? (
+                                <div className="flex md:hidden flex-col w-full h-full bg-[#d8cfc4]">
+                                    <div className="w-full h-[275px] shrink-0 overflow-hidden">
+                                        <img
+                                            src={slide.mobileImage || slide.image}
+                                            alt={`${slide.label} — ${slide.title}`}
+                                            loading={index === 0 ? 'eager' : 'lazy'}
+                                            fetchPriority={index === 0 ? 'high' : 'auto'}
+                                            className="w-full h-full object-cover object-center"
+                                        />
+                                    </div>
+                                    <div className="flex-1 flex flex-col justify-center items-start text-left px-7 pt-5 pb-12 gap-4">
+                                        <h1 className="text-[32px] leading-tight font-bold tracking-tight text-[#0c4a85] !m-0">
+                                            {slide.title}
+                                        </h1>
+                                        <p className="font-sans text-[15px] leading-relaxed text-[#0c4a85]/90 max-w-[340px] !m-0">
+                                            {slide.subtitle}
+                                        </p>
+                                        <span className="inline-block bg-[#0c4a85] text-white font-sans text-[12px] font-semibold tracking-[0.2em] px-6 py-3.5 mt-1 shadow-sm">
+                                            {slide.buttonText}
+                                        </span>
+                                    </div>
+                                </div>
+                            ) : (
+                                <img
+                                    src={slide.mobileImage || slide.image}
+                                    alt={`${slide.label} — ${slide.title}`}
+                                    loading={index === 0 ? 'eager' : 'lazy'}
+                                    fetchPriority={index === 0 ? 'high' : 'auto'}
+                                    className="block md:hidden w-full h-full object-contain object-center px-3 pt-2 pb-10"
+                                />
+                            )}
                         </Link>
                     );
                 }
