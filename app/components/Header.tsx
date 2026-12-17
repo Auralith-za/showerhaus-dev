@@ -9,6 +9,7 @@ import type { HeaderQuery, CartApiQueryFragment } from 'storefrontapi.generated'
 import { useAside } from '~/components/Aside';
 import { HeaderMenuMega } from './HeaderMenuMega';
 import { MEGA_MENU_ITEMS, PRIMARY_MENU_ITEMS } from '~/lib/navigation';
+import { useSeasonalPromoPhase } from '~/lib/promoSchedule';
 
 interface HeaderProps {
   header: HeaderQuery;
@@ -30,6 +31,10 @@ export function Header({
   const { shop } = header;
   const shopifyCollections = header.collections?.nodes || [];
   const products = header.products?.nodes || [];
+  const promoPhase = useSeasonalPromoPhase();
+  const visibleMegaMenuItems = MEGA_MENU_ITEMS.filter(
+    (item) => item.handle !== 'christmas-specials' || promoPhase === 'christmas',
+  );
 
   // Group products by category.name or productType
   const sparesByType = products.reduce<Record<string, typeof products>>((acc, product) => {
@@ -102,7 +107,7 @@ export function Header({
 
         {/* Primary Nav (Categories) */}
         <nav className="hidden md:flex items-center gap-10 whitespace-nowrap h-full ml-auto">
-          {MEGA_MENU_ITEMS.map((item, index, array) => {
+          {visibleMegaMenuItems.map((item, index, array) => {
             const isSpares = item.handle === 'shower-spares';
             const shopifyCol = shopifyCollections.find(col => 
               col.handle === item.handle || 
@@ -307,6 +312,10 @@ export function HeaderMenu({
   const { close } = useAside();
   const items = menu ? menu.items : FALLBACK_HEADER_MENU.items;
   const shopifyCollections = collections || [];
+  const promoPhase = useSeasonalPromoPhase();
+  const visiblePrimaryMenuItems = PRIMARY_MENU_ITEMS.filter(
+    (item) => item.handle !== 'christmas-specials' || promoPhase === 'christmas',
+  );
 
   if (viewport === 'mobile') {
     return (
@@ -321,7 +330,7 @@ export function HeaderMenu({
           Home
         </NavLink>
         {/* Mobile Primary Links */}
-        {PRIMARY_MENU_ITEMS.map((item) => {
+        {visiblePrimaryMenuItems.map((item) => {
           if (!item.items) {
             return (
               <div key={item.handle} className="flex flex-col">

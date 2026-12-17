@@ -1,10 +1,16 @@
 import { Link, NavLink } from 'react-router';
 import { MEGA_MENU_ITEMS } from '~/lib/navigation';
+import { useSeasonalPromoPhase } from '~/lib/promoSchedule';
 
 export function HeaderMenuMega() {
+    const promoPhase = useSeasonalPromoPhase();
+    const visibleItems = MEGA_MENU_ITEMS.filter(
+        (item) => item.handle !== 'christmas-specials' || promoPhase === 'christmas',
+    );
+
     return (
         <nav className="hidden lg:flex gap-12 items-center h-full" role="navigation">
-            {MEGA_MENU_ITEMS.map((item) => (
+            {visibleItems.map((item) => (
                 <div key={item.handle} className="group h-full flex items-center">
                     <NavLink
                         to={`/collections/${item.handle}`}

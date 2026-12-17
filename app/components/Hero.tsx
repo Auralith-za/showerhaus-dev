@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
+import { useSeasonalPromoPhase } from '~/lib/promoSchedule';
 
 interface HeroSlide {
     id: string;
@@ -11,20 +12,35 @@ interface HeroSlide {
     url: string;
     buttonText: string;
     isGraphicBanner?: boolean;
+    bannerBgClass?: string;
 }
 
-const SLIDES: HeroSlide[] = [
-    {
-        id: 'christmas-special-sale',
-        title: 'Shower glass, marked down.',
-        subtitle: 'Christmas Special / Ends 22 December — Pivot doors, shower screens and bath screens. Supply only. Now from R1 200.',
-        label: 'CHRISTMAS SPECIAL / ENDS 22 DECEMBER',
-        image: '/images/christmas-special-desktop-v3.webp',
-        mobileImage: '/images/christmas-special-mobile-v3.webp',
-        url: '/collections/christmas-specials',
-        buttonText: 'SHOP THE CHRISTMAS SALE',
-        isGraphicBanner: true,
-    },
+const CHRISTMAS_SLIDE: HeroSlide = {
+    id: 'christmas-special-sale',
+    title: 'Shower glass, marked down.',
+    subtitle: 'Christmas Special / Ends 22 December — Pivot doors, shower screens and bath screens. Supply only. Now from R1 200.',
+    label: 'CHRISTMAS SPECIAL / ENDS 22 DECEMBER',
+    image: '/images/christmas-special-desktop-v3.webp',
+    mobileImage: '/images/christmas-special-mobile-v3.webp',
+    url: '/collections/christmas-specials',
+    buttonText: 'SHOP THE CHRISTMAS SALE',
+    isGraphicBanner: true,
+    bannerBgClass: 'bg-white',
+};
+
+const FESTIVE_NOTICE_SLIDE: HeroSlide = {
+    id: 'festive-notice',
+    title: 'Festive Notice',
+    subtitle: 'Online orders placed between 23 December and 4 January will be fulfilled on 4 January. Happy holidays!',
+    label: 'FESTIVE NOTICE',
+    image: '/images/festive-notice-desktop.webp',
+    url: '/collections/showers',
+    buttonText: 'Shop our collections',
+    isGraphicBanner: true,
+    bannerBgClass: 'bg-[#d5c8b9]',
+};
+
+const STANDARD_SLIDES: HeroSlide[] = [
     {
         id: 'tahuna-terrace',
         title: 'Installed Right. Built to Last.',
@@ -55,29 +71,42 @@ const SLIDES: HeroSlide[] = [
 ];
 
 export function Hero() {
+    const phase = useSeasonalPromoPhase();
+    const slides = useMemo(() => {
+        if (phase === 'christmas') return [CHRISTMAS_SLIDE, ...STANDARD_SLIDES];
+        if (phase === 'festive-notice') return [FESTIVE_NOTICE_SLIDE, ...STANDARD_SLIDES];
+        return STANDARD_SLIDES;
+    }, [phase]);
+
     const [currentSlide, setCurrentSlide] = useState(0);
+
+    // Reset to the first slide whenever the active seasonal phase changes
+    useEffect(() => {
+        setCurrentSlide(0);
+    }, [phase]);
 
     // Auto-advance slides every 6 seconds
     useEffect(() => {
         const timer = setInterval(() => {
-            setCurrentSlide((prev) => (prev + 1) % SLIDES.length);
+            setCurrentSlide((prev) => (prev + 1) % slides.length);
         }, 6000);
         return () => clearInterval(timer);
-    }, []);
+    }, [slides.length]);
 
-    const activeSlide = SLIDES[currentSlide];
+    const activeIndex = currentSlide < slides.length ? currentSlide : 0;
+    const activeSlide = slides[activeIndex];
 
     return (
         <section
             className={`relative flex flex-col items-center justify-center h-[600px] md:h-[800px] w-full overflow-hidden transition-colors duration-700 !p-0 ${
                 activeSlide.isGraphicBanner
-                    ? 'bg-white border-b border-gray-100'
+                    ? `${activeSlide.bannerBgClass || 'bg-white'} border-b border-gray-100`
                     : 'bg-black'
             }`}
         >
             {/* Carousel Slides */}
-            {SLIDES.map((slide, index) => {
-                const isActive = index === currentSlide;
+            {slides.map((slide, index) => {
+                const isActive = index === activeIndex;
 
                 if (slide.isGraphicBanner) {
                     return (
@@ -86,7 +115,7 @@ export function Hero() {
                             to={slide.url}
                             aria-label={`${slide.label}: ${slide.title} — ${slide.buttonText}`}
                             style={{ textDecoration: 'none', willChange: 'opacity' }}
-                            className={`absolute inset-0 z-10 flex items-center justify-center bg-white transition-opacity duration-1000 ease-in-out cursor-pointer !no-underline hover:!no-underline ${
+                            className={`absolute inset-0 z-10 flex items-center justify-center ${slide.bannerBgClass || 'bg-white'} transition-opacity duration-1000 ease-in-out cursor-pointer !no-underline hover:!no-underline ${
                                 isActive ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
                             }`}
                         >
@@ -113,8 +142,8 @@ export function Hero() {
                 return (
                     <div
                         key={slide.id}
-                        className={`absolute inset-0 z-0 transition-opacity duration-1000 ease-in-out ${
-                            isActive ? 'opacity-100' : 'opacity-0'
+                        className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                            isActive ? 'z-10 opacity-100 pointer-events-auto' : 'z-0 opacity-0 pointer-events-none'
                         }`}
                         style={{ willChange: 'opacity' }}
                     >
@@ -135,42 +164,40 @@ export function Hero() {
                         {/* Modern subtle overlay */}
                         <div className="absolute inset-0 bg-black/40 mix-blend-multiply"></div>
                         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent"></div>
+
+                        {/* Content Container (Scoped to this slide so it never overlaps graphic banners during transitions) */}
+                        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
+                            <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
+                                <span className="uppercase tracking-[0.3em] mb-4 block text-xs font-semibold text-white/90 text-center">
+                                    {slide.label}
+                                </span>
+                                <h1 className="text-4xl md:text-5xl lg:text-7xl xl:text-[7rem] font-bold text-white mb-6 tracking-tight leading-none drop-shadow-md">
+                                    {slide.title}
+                                </h1>
+                                <p className="font-sans text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto font-light leading-relaxed transition-all duration-700 text-center translate-y-[-1rem]">
+                                    {slide.subtitle}
+                                </p>
+                                <div className="flex justify-center w-full mt-10">
+                                    <Link
+                                        to={slide.url}
+                                        style={{ color: '#14294f' }}
+                                        className="inline-block bg-white px-12 py-5 text-[10px] tracking-[0.3em] font-bold uppercase hover:bg-primary hover:no-underline transition-all duration-500 shadow-2xl"
+                                        onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
+                                        onMouseLeave={(e) => (e.currentTarget.style.color = '#14294f')}
+                                    >
+                                        {slide.buttonText}
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 );
             })}
 
-            {/* Content Container (Only for standard photographic slides) */}
-            {!activeSlide.isGraphicBanner && (
-                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 animate-fade-in-up">
-                    <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
-                        <span className="uppercase tracking-[0.3em] mb-4 block text-xs font-semibold text-white/90 text-center">
-                            {activeSlide.label}
-                        </span>
-                        <h1 className="text-4xl md:text-5xl lg:text-7xl xl:text-[7rem] font-bold text-white mb-6 tracking-tight leading-none drop-shadow-md">
-                            {activeSlide.title}
-                        </h1>
-                        <p className="font-sans text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto font-light leading-relaxed transition-all duration-700 text-center translate-y-[-1rem]">
-                            {activeSlide.subtitle}
-                        </p>
-                        <div className="flex justify-center w-full mt-10">
-                            <Link
-                                to={activeSlide.url}
-                                style={{ color: '#14294f' }}
-                                className="inline-block bg-white px-12 py-5 text-[10px] tracking-[0.3em] font-bold uppercase hover:bg-primary hover:no-underline transition-all duration-500 shadow-2xl"
-                                onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
-                                onMouseLeave={(e) => (e.currentTarget.style.color = '#14294f')}
-                            >
-                                {activeSlide.buttonText}
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            )}
-
             {/* Navigation Dots */}
             <div className="absolute bottom-4 md:bottom-12 left-0 right-0 z-20 flex justify-center gap-4">
-                {SLIDES.map((_, index) => {
-                    const isSelected = index === currentSlide;
+                {slides.map((_, index) => {
+                    const isSelected = index === activeIndex;
                     const dotColorClass = activeSlide.isGraphicBanner
                         ? isSelected
                             ? 'w-12 bg-[#0c4a85]'
